@@ -166,6 +166,15 @@
           <i data-lucide="piggy-bank" class="w-4 h-4"></i>
           <span>Thu chi</span>
         </button>
+
+        <button
+          id="nav-monthly-btn"
+          onclick="switchMainView('monthly')"
+          class="shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-espresso-200 hover:text-white"
+        >
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>Tổng hợp tháng</span>
+        </button>
       </nav>
 
       <!-- Nút bật/tắt hiệu ứng ly cafe rơi -->
@@ -1013,6 +1022,56 @@
         </div>
       </div>
     </div>
+  </main>
+
+  <!-- ==================== VIEW: TỔNG HỢP THÁNG ==================== -->
+  <main id="view-monthly" class="hidden max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6">
+    <section class="bg-white rounded-2xl border border-espresso-200/80 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-espresso-900 text-lg flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-amber-600"></i>Tổng hợp tháng</h2>
+          <p class="text-xs text-espresso-500 mt-0.5">Bấm "Tổng kết tháng" để chốt số liệu. Dữ liệu đã chốt được lưu riêng, xóa lịch sử đơn hoặc nguyên liệu sau đó cũng không làm thay đổi bảng.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="month" id="mt-month" onchange="renderMonthly()" class="px-3 py-2 bg-cream-50 border border-espresso-200 rounded-xl text-sm font-semibold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-espresso-700 cursor-pointer select-none">
+            <input type="checkbox" id="mt-include-other" checked onchange="renderMonthly()" class="accent-amber-600 w-4 h-4" />
+            Tính cả chi khác (mục Thu chi)
+          </label>
+          <button type="button" onclick="finalizeMonth()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+            <i data-lucide="check-check" class="w-4 h-4"></i><span>Tổng kết tháng</span>
+          </button>
+        </div>
+      </div>
+      <div id="mt-preview" class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <p id="mt-status" class="text-[11px] text-espresso-500 mt-2"></p>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-espresso-200/80 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-espresso-100 flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-espresso-900">Bảng các tháng đã tổng kết</h3>
+        <button type="button" onclick="mtExportCSV()" class="px-3 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>Xuất CSV
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[760px]">
+          <thead class="bg-espresso-900 text-cream-50 text-xs uppercase tracking-wide">
+            <tr>
+              <th class="text-left px-4 py-2.5 font-bold">Tháng</th>
+              <th class="text-right px-4 py-2.5 font-bold">Số lượng</th>
+              <th class="text-right px-4 py-2.5 font-bold">Doanh thu</th>
+              <th class="text-right px-4 py-2.5 font-bold">Chi phí</th>
+              <th class="text-left px-4 py-2.5 font-bold w-64">Nội dung</th>
+              <th class="text-right px-4 py-2.5 font-bold">Tổng</th>
+              <th class="px-2 py-2.5 w-10"></th>
+            </tr>
+          </thead>
+          <tbody id="mt-body" class="divide-y divide-espresso-100"></tbody>
+          <tfoot id="mt-foot"></tfoot>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== MODAL 1: COMPACT DRAGGABLE ITEM CUSTOMIZATION POP-UP ==================== -->
@@ -2465,7 +2524,7 @@
         showToast('Chưa cấu hình Supabase - đang dùng tạm bộ nhớ trình duyệt', 'info');
       }
       await migrateLocalDataToSupabase();
-      await Promise.all([loadOrdersFromStorage(), loadIngredientsFromStorage(), loadCashflow()]);
+      await Promise.all([loadOrdersFromStorage(), loadIngredientsFromStorage(), loadCashflow(), loadMonthly()]);
       await loadCustomProductImages();
       await loadProductImagesFromDb();
       updateLoadedImagesBadge();
@@ -3015,6 +3074,8 @@
       historyView.classList.add('hidden');
       cashflowView.classList.add('hidden');
       cashflowBtn.className = inactiveClass;
+      document.getElementById('view-monthly').classList.add('hidden');
+      document.getElementById('nav-monthly-btn').className = inactiveClass;
 
       posBtn.className = inactiveClass;
       ingredientsBtn.className = inactiveClass;
@@ -3027,6 +3088,10 @@
         ingredientsView.classList.remove('hidden');
         ingredientsBtn.className = activeClass;
         renderIngredientsList();
+      } else if (view === 'monthly') {
+        document.getElementById('view-monthly').classList.remove('hidden');
+        document.getElementById('nav-monthly-btn').className = activeClass;
+        renderMonthly();
       } else if (view === 'cashflow') {
         cashflowView.classList.remove('hidden');
         cashflowBtn.className = activeClass;
@@ -5545,6 +5610,184 @@
     }
 
     // Start app on DOM ready
+
+    // ==================== TỔNG HỢP THÁNG (dữ liệu chốt, độc lập với đơn / nguyên liệu) ====================
+    const MONTHLY_TABLE = 'osix_monthly';
+    const MONTHLY_STORAGE_KEY = 'osix_cafe_monthly_v1';
+    let monthlyReports = [];   // mỗi phần tử: { id, monthKey, qty, revenue, ingCost, otherOut, includeOther, cost, profit, note, savedAt }
+    let mtDbWarned = false;
+
+    function mtEsc(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function mtLabel(monthKey) { const [y, m] = monthKey.split('-'); return `Tháng ${Number(m)}/${y}`; }
+    function mtSaveLocal() { try { localStorage.setItem(MONTHLY_STORAGE_KEY, JSON.stringify(monthlyReports)); } catch (e) {} }
+    function mtToRow(r) { return { id: r.id, date_key: r.monthKey + '-01', created_at: r.savedAt || new Date().toISOString(), data: r }; }
+    function mtWarnOnce(err) {
+      console.error('Monthly DB:', err);
+      if (!mtDbWarned) { mtDbWarned = true; showToast('Bảng osix_monthly chưa có trên Supabase - đang lưu tạm trong trình duyệt', 'info'); }
+    }
+
+    // Nạp một lần số liệu các tháng cũ (6-10/2026) từ bảng Excel; chỉ thêm tháng chưa có, không ghi đè
+    function mtSeedOldMonths() {
+      const FLAG = 'osix_monthly_seed_6_10_v1';
+      try { if (localStorage.getItem(FLAG) === '1') return; } catch (e) {}
+      const seed = [
+        ['2026-06', 263, 5486000, 3050000, 2136000],
+        ['2026-07', 579, 11784000, 8120000, 3664000],
+        ['2026-08', 450, 9532000, 6618000, 2914000],
+        ['2026-09', 353, 7496000, 4032000, 3464000],
+        ['2026-10', 275, 5807000, 3066000, 3363000]
+      ];
+      const now = new Date().toISOString();
+      seed.forEach(([monthKey, qty, revenue, cost, profit]) => {
+        const id = 'TH-' + monthKey;
+        if (monthlyReports.some(r => r.id === id)) return;
+        monthlyReports.push({ id, monthKey, qty, revenue, ingCost: cost, otherOut: 0, includeOther: false, cost, profit, note: '', savedAt: now });
+      });
+      mtSaveLocal();
+      try { localStorage.setItem(FLAG, '1'); } catch (e) {}
+    }
+
+    async function loadMonthly() {
+      let local = [];
+      try { const raw = localStorage.getItem(MONTHLY_STORAGE_KEY); if (raw) local = JSON.parse(raw) || []; } catch (e) {}
+      monthlyReports = local;
+      mtSeedOldMonths();
+      local = monthlyReports.slice();
+      if (dbReady()) {
+        try {
+          const rows = await fetchAllRows(MONTHLY_TABLE);
+          const map = new Map();
+          local.forEach(r => map.set(r.id, r));
+          rows.forEach(r => map.set(r.id, r));
+          monthlyReports = [...map.values()];
+          const localOnly = local.filter(r => !rows.some(x => x.id === r.id));
+          if (localOnly.length) await sb.from(MONTHLY_TABLE).upsert(localOnly.map(mtToRow), { onConflict: 'id' });
+          mtSaveLocal();
+        } catch (err) { mtWarnOnce(err); }
+      }
+      monthlyReports.sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+    }
+
+    async function mtDbUpsert(r) {
+      mtSaveLocal();
+      if (!dbReady()) return;
+      const { error } = await sb.from(MONTHLY_TABLE).upsert(mtToRow(r), { onConflict: 'id' });
+      if (error) mtWarnOnce(error);
+    }
+    async function mtDbDelete(id) {
+      mtSaveLocal();
+      if (!dbReady()) return;
+      const { error } = await sb.from(MONTHLY_TABLE).delete().eq('id', id);
+      if (error) mtWarnOnce(error);
+    }
+
+    // Tính số liệu hiện có của 1 tháng từ đơn hàng + nguyên liệu + thu chi
+    function mtCompute(monthKey, includeOther) {
+      const prefix = monthKey + '-';
+      const orders = state.ordersHistory.filter(o => (o.dateKey || '').startsWith(prefix));
+      const qty = orders.reduce((s, o) => s + (Array.isArray(o.items) ? o.items.reduce((a, i) => a + (Number(i.qty) || 0), 0) : 0), 0);
+      const revenue = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const ingCost = state.ingredientsHistory.filter(i => (i.dateKey || '').startsWith(prefix)).reduce((s, i) => s + (Number(i.totalCost) || 0), 0);
+      const otherOut = (cashflow.entries || []).filter(e => e.type === 'out' && (e.dateKey || '').startsWith(prefix)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const cost = ingCost + (includeOther ? otherOut : 0);
+      return { monthKey, qty, revenue, ingCost, otherOut, includeOther, cost, profit: revenue - cost, orderCount: orders.length };
+    }
+
+    function mtSelectedMonth() {
+      const el = document.getElementById('mt-month');
+      if (!el.value) el.value = getLocalDateKey().slice(0, 7);
+      return el.value;
+    }
+
+    async function finalizeMonth() {
+      const monthKey = mtSelectedMonth();
+      const includeOther = document.getElementById('mt-include-other').checked;
+      const c = mtCompute(monthKey, includeOther);
+      if (c.orderCount === 0 && c.cost === 0) { showToast(`${mtLabel(monthKey)} chưa có đơn hàng hoặc chi phí nào để tổng kết`, 'error'); return; }
+      const id = 'TH-' + monthKey;
+      const old = monthlyReports.find(r => r.id === id);
+      if (old && !confirm(`${mtLabel(monthKey)} đã được tổng kết trước đó.\nGhi đè bằng số liệu hiện tại?`)) return;
+      const rec = Object.assign({ id, note: old ? old.note : '', savedAt: new Date().toISOString() }, c);
+      monthlyReports = monthlyReports.filter(r => r.id !== id).concat(rec).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+      await mtDbUpsert(rec);
+      renderMonthly();
+      showToast(`Đã tổng kết ${mtLabel(monthKey)}: ${formatVND(rec.profit)}`);
+    }
+
+    async function mtSaveNote(id, value) {
+      const r = monthlyReports.find(x => x.id === id);
+      if (!r) return;
+      r.note = value.trim();
+      await mtDbUpsert(r);
+    }
+
+    async function mtDelete(id) {
+      const r = monthlyReports.find(x => x.id === id);
+      if (!r || !confirm(`Xóa dòng tổng kết ${mtLabel(r.monthKey)}?`)) return;
+      monthlyReports = monthlyReports.filter(x => x.id !== id);
+      await mtDbDelete(id);
+      renderMonthly();
+    }
+
+    function renderMonthly() {
+      const monthKey = mtSelectedMonth();
+      const includeOther = document.getElementById('mt-include-other').checked;
+      const c = mtCompute(monthKey, includeOther);
+      const card = (label, val, cls) => `<div class="rounded-xl border border-espresso-200/80 bg-cream-50 px-3.5 py-2.5"><p class="text-[11px] font-bold uppercase tracking-wider text-espresso-500">${label}</p><p class="text-lg font-extrabold mt-0.5 ${cls}">${val}</p></div>`;
+      document.getElementById('mt-preview').innerHTML =
+        card('Số lượng', `${c.qty} ly`, 'text-espresso-900') +
+        card('Doanh thu', formatVND(c.revenue), 'text-matcha-700') +
+        card('Chi phí', formatVND(c.cost), 'text-rose-700') +
+        card('Tổng (lãi)', cfSigned(c.profit).replace('+', ''), cfColorClass(c.profit));
+      const saved = monthlyReports.find(r => r.id === 'TH-' + monthKey);
+      document.getElementById('mt-status').textContent =
+        `Số liệu hiện tại của ${mtLabel(monthKey)} (${c.orderCount} đơn; nhập hàng ${formatVND(c.ingCost)}` + (includeOther ? ` + chi khác ${formatVND(c.otherOut)}` : '') + '). ' +
+        (saved ? `Đã tổng kết lúc ${new Date(saved.savedAt).toLocaleString('vi-VN')}.` : 'Chưa tổng kết, bấm nút để chốt vào bảng.');
+
+      const body = document.getElementById('mt-body');
+      const foot = document.getElementById('mt-foot');
+      if (monthlyReports.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-espresso-500 text-sm">Chưa có tháng nào được tổng kết.</td></tr>';
+        foot.innerHTML = '';
+      } else {
+        body.innerHTML = monthlyReports.map(r => `
+          <tr class="hover:bg-cream-50 transition-colors">
+            <td class="px-4 py-3 font-bold text-espresso-900 whitespace-nowrap">${mtLabel(r.monthKey)}</td>
+            <td class="px-4 py-3 text-right tabular-nums">${r.qty} ly</td>
+            <td class="px-4 py-3 text-right tabular-nums text-matcha-700 font-semibold">${formatVND(r.revenue)}</td>
+            <td class="px-4 py-3 text-right tabular-nums text-rose-700 font-semibold" title="Nhập hàng ${formatVND(r.ingCost)}${r.includeOther ? ' + chi khác ' + formatVND(r.otherOut) : ''}">${formatVND(r.cost)}</td>
+            <td class="px-4 py-2"><input type="text" value="${mtEsc(r.note)}" placeholder="Ghi chú..." onchange="mtSaveNote('${r.id}', this.value)" class="w-full px-2.5 py-1.5 bg-transparent border border-transparent hover:border-espresso-200 focus:bg-white focus:border-amber-500 rounded-lg text-sm focus:outline-none" /></td>
+            <td class="px-4 py-3 text-right tabular-nums font-extrabold ${cfColorClass(r.profit)}">${formatVND(r.profit)}</td>
+            <td class="px-2 py-3 text-center"><button type="button" onclick="mtDelete('${r.id}')" title="Xóa dòng này" class="text-espresso-400 hover:text-rose-600 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          </tr>`).join('');
+        const t = monthlyReports.reduce((a, r) => ({ qty: a.qty + r.qty, revenue: a.revenue + r.revenue, cost: a.cost + r.cost, profit: a.profit + r.profit }), { qty: 0, revenue: 0, cost: 0, profit: 0 });
+        foot.innerHTML = `
+          <tr class="bg-amber-50 border-t-2 border-espresso-200 font-extrabold text-espresso-900">
+            <td class="px-4 py-3 whitespace-nowrap">TỔNG CỘNG</td>
+            <td class="px-4 py-3 text-right tabular-nums">${t.qty} ly</td>
+            <td class="px-4 py-3 text-right tabular-nums">${formatVND(t.revenue)}</td>
+            <td class="px-4 py-3 text-right tabular-nums">${formatVND(t.cost)}</td>
+            <td class="px-4 py-3 text-right text-xs uppercase tracking-wide text-espresso-600">Tổng tháng</td>
+            <td class="px-4 py-3 text-right tabular-nums text-lg ${cfColorClass(t.profit)}">${formatVND(t.profit)}</td>
+            <td></td>
+          </tr>`;
+      }
+      lucide.createIcons();
+    }
+
+    function mtExportCSV() {
+      if (monthlyReports.length === 0) { showToast('Chưa có dữ liệu để xuất', 'error'); return; }
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['Tháng', 'Số lượng (ly)', 'Doanh thu', 'Chi phí', 'Nội dung', 'Tổng']]
+        .concat(monthlyReports.map(r => [mtLabel(r.monthKey), r.qty, r.revenue, r.cost, r.note, r.profit]));
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tong-hop-thang.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 
