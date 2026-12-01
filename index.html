@@ -626,32 +626,20 @@
           <!-- Bộ lọc theo ngày cho Bảng kê nguyên liệu -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-espresso-200/70">
             <div class="flex flex-wrap items-center gap-2">
-              <label for="ingredient-date-filter" class="inline-flex items-center gap-1.5 text-xs font-bold text-espresso-700">
-                <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-700"></i>
-                <span>Lọc theo ngày:</span>
-              </label>
-              <input
-                type="date"
-                id="ingredient-date-filter"
-                onchange="handleIngredientDateFilter(this.value)"
-                class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
-              <button
-                type="button"
-                id="ing-filter-today-btn"
-                onclick="setIngredientDateFilterToday()"
-                class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors"
-              >
-                Hôm nay
-              </button>
-              <button
-                type="button"
-                id="ing-filter-all-btn"
-                onclick="clearIngredientDateFilter()"
-                class="px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors"
-              >
-                Tất cả ngày
-              </button>
+              <label for="ingredient-date-from" class="inline-flex items-center gap-1.5 text-xs font-bold text-espresso-700">
+<i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-700"></i>
+<span>Lọc theo ngày:</span>
+</label>
+<div class="inline-flex flex-wrap items-center gap-1.5">
+<span class="text-xs font-semibold text-espresso-600">Từ</span>
+<input type="date" id="ingredient-date-from" onchange="handleIngredientDateRange()" class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+<span class="text-xs font-semibold text-espresso-600">đến</span>
+<input type="date" id="ingredient-date-to" onchange="handleIngredientDateRange()" class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+</div>
+<button type="button" id="ing-filter-today-btn" onclick="setIngredientDateQuick('today')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">Hôm nay</button>
+<button type="button" id="ing-filter-week-btn" onclick="setIngredientDateQuick('week')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">7 ngày qua</button>
+<button type="button" id="ing-filter-month-btn" onclick="setIngredientDateQuick('month')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">Tháng này</button>
+<button type="button" id="ing-filter-all-btn" onclick="setIngredientDateQuick('all')" class="px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors">Tất cả ngày</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -661,7 +649,7 @@
               <button
                 type="button"
                 onclick="exportIngredientsCSV('filtered')"
-                title="Xuất file CSV theo ngày đang lọc (hoặc toàn bộ nếu đang chọn Tất cả ngày)"
+                title="Xuất file CSV theo khoảng ngày đang lọc (hoặc toàn bộ nếu đang chọn Tất cả ngày)"
                 class="px-2.5 py-1.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors"
               >
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -775,32 +763,20 @@
         <!-- Bộ lọc theo ngày cho Danh sách đơn hàng đã lưu -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-espresso-200/70">
           <div class="flex flex-wrap items-center gap-2">
-            <label for="history-date-filter" class="inline-flex items-center gap-1.5 text-xs font-bold text-espresso-700">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-700"></i>
-              <span>Lọc theo ngày:</span>
-            </label>
-            <input
-              type="date"
-              id="history-date-filter"
-              onchange="handleHistoryDateFilter(this.value)"
-              class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <button
-              type="button"
-              id="history-filter-today-btn"
-              onclick="setHistoryDateFilterToday()"
-              class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors"
-            >
-              Hôm nay
-            </button>
-            <button
-              type="button"
-              id="history-filter-all-btn"
-              onclick="clearHistoryDateFilter()"
-              class="px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors"
-            >
-              Tất cả ngày
-            </button>
+            <label for="history-date-from" class="inline-flex items-center gap-1.5 text-xs font-bold text-espresso-700">
+<i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-700"></i>
+<span>Lọc theo ngày:</span>
+</label>
+<div class="inline-flex flex-wrap items-center gap-1.5">
+<span class="text-xs font-semibold text-espresso-600">Từ</span>
+<input type="date" id="history-date-from" onchange="handleHistoryDateRange()" class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+<span class="text-xs font-semibold text-espresso-600">đến</span>
+<input type="date" id="history-date-to" onchange="handleHistoryDateRange()" class="px-2.5 py-1.5 bg-white border border-espresso-200 rounded-xl text-xs font-bold text-espresso-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+</div>
+<button type="button" id="history-filter-today-btn" onclick="setHistoryDateQuick('today')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">Hôm nay</button>
+<button type="button" id="history-filter-week-btn" onclick="setHistoryDateQuick('week')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">7 ngày qua</button>
+<button type="button" id="history-filter-month-btn" onclick="setHistoryDateQuick('month')" class="px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors">Tháng này</button>
+<button type="button" id="history-filter-all-btn" onclick="setHistoryDateQuick('all')" class="px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors">Tất cả ngày</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -810,7 +786,7 @@
             <button
               type="button"
               onclick="exportOrdersCSV('filtered')"
-              title="Xuất file CSV theo ngày đang lọc (hoặc toàn bộ nếu đang chọn Tất cả ngày)"
+              title="Xuất file CSV theo khoảng ngày đang lọc (hoặc toàn bộ nếu đang chọn Tất cả ngày)"
               class="px-2.5 py-1.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors"
             >
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -1368,9 +1344,11 @@
       cashReceived: 0,
       ordersHistory: [],
       selectedOrderIds: [],
-      historyFilterDate: '',      // '' = tất cả ngày, hoặc 'YYYY-MM-DD'
+      historyFilterFrom: '',      // '' = không giới hạn, hoặc 'YYYY-MM-DD'
+      historyFilterTo: '',        // '' = không giới hạn, hoặc 'YYYY-MM-DD'
       ingredientsHistory: [],
-      ingredientFilterDate: '',   // '' = tất cả ngày, hoặc 'YYYY-MM-DD'
+      ingredientFilterFrom: '',   // '' = không giới hạn, hoặc 'YYYY-MM-DD'
+      ingredientFilterTo: '',     // '' = không giới hạn, hoặc 'YYYY-MM-DD'
       currentReceiptOrder: null,  // Đơn hàng đang hiển thị ở modal hóa đơn
       // Customization modal state & draggable position
       modalItem: null,
@@ -1406,6 +1384,60 @@
       const parts = dateKey.split('-');
       if (parts.length !== 3) return dateKey;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // ===== Bộ lọc theo khoảng ngày (dùng chung cho Lịch sử đơn & Nguyên liệu) =====
+    function dateInRange(dateKey, from, to) {
+      if (!dateKey) return !from && !to;
+      if (from && dateKey < from) return false;
+      if (to && dateKey > to) return false;
+      return true;
+    }
+    function hasDateRange(from, to) { return !!(from || to); }
+    function formatRangeVN(from, to) {
+      if (from && to) return from === to ? `Ngày ${formatDateKeyVN(from)}` : `${formatDateKeyVN(from)} → ${formatDateKeyVN(to)}`;
+      if (from) return `Từ ${formatDateKeyVN(from)}`;
+      if (to) return `Đến ${formatDateKeyVN(to)}`;
+      return '';
+    }
+    function rangeFileTag(from, to) {
+      if (from && to) return from === to ? from : `${from}_den_${to}`;
+      if (from) return `tu-${from}`;
+      if (to) return `den-${to}`;
+      return 'tat-ca';
+    }
+    function getQuickRange(kind) {
+      const now = new Date();
+      const today = getLocalDateKey(now);
+      if (kind === 'today') return { from: today, to: today };
+      if (kind === 'week') return { from: getLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)), to: today };
+      if (kind === 'month') return { from: getLocalDateKey(new Date(now.getFullYear(), now.getMonth(), 1)), to: today };
+      return { from: '', to: '' };
+    }
+    // Đọc 2 ô ngày; nếu người dùng nhập ngược (từ > đến) thì tự đổi chỗ
+    function readRangeInputs(fromId, toId) {
+      let from = document.getElementById(fromId).value || '';
+      let to = document.getElementById(toId).value || '';
+      if (from && to && from > to) { const t = from; from = to; to = t; }
+      return { from, to };
+    }
+    function syncRangeUI(ids, from, to) {
+      const fromEl = document.getElementById(ids.from);
+      const toEl = document.getElementById(ids.to);
+      if (!fromEl || !toEl) return;
+      fromEl.value = from;
+      toEl.value = to;
+      fromEl.max = to || '';
+      toEl.min = from || '';
+
+      const activeCls = 'px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors';
+      const inactiveCls = 'px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors';
+      const same = (k) => { const r = getQuickRange(k); return r.from === from && r.to === to; };
+      const set = (id, active) => { const el = document.getElementById(id); if (el) el.className = active ? activeCls : inactiveCls; };
+      set(ids.all, !from && !to);
+      set(ids.today, same('today'));
+      set(ids.week, same('week'));
+      set(ids.month, same('month'));
     }
 
     function formatVND(amount) {
@@ -3012,60 +3044,43 @@
 
     // ==================== INGREDIENTS MANAGEMENT & DATE FILTER ====================
     function getFilteredIngredients() {
-      if (!state.ingredientFilterDate) {
+      if (!hasDateRange(state.ingredientFilterFrom, state.ingredientFilterTo)) {
         return state.ingredientsHistory;
       }
-      return state.ingredientsHistory.filter(item => item.dateKey === state.ingredientFilterDate);
+      return state.ingredientsHistory.filter(item => dateInRange(item.dateKey, state.ingredientFilterFrom, state.ingredientFilterTo));
     }
 
     function syncIngredientDateFilterUI() {
-      const dateInput = document.getElementById('ingredient-date-filter');
-      const todayBtn = document.getElementById('ing-filter-today-btn');
-      const allBtn = document.getElementById('ing-filter-all-btn');
-      if (!dateInput || !todayBtn || !allBtn) return;
-
-      const todayKey = getLocalDateKey();
-      dateInput.value = state.ingredientFilterDate;
-
-      const activeBtnClass = 'px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors';
-      const inactiveBtnClass = 'px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors';
-
-      if (!state.ingredientFilterDate) {
-        allBtn.className = activeBtnClass;
-        todayBtn.className = inactiveBtnClass;
-      } else if (state.ingredientFilterDate === todayKey) {
-        todayBtn.className = activeBtnClass;
-        allBtn.className = inactiveBtnClass;
-      } else {
-        todayBtn.className = inactiveBtnClass;
-        allBtn.className = inactiveBtnClass;
-      }
+      syncRangeUI(
+        { from: 'ingredient-date-from', to: 'ingredient-date-to', today: 'ing-filter-today-btn', week: 'ing-filter-week-btn', month: 'ing-filter-month-btn', all: 'ing-filter-all-btn' },
+        state.ingredientFilterFrom, state.ingredientFilterTo
+      );
 
       const exportFilteredLabel = document.getElementById('export-ing-filtered-label');
       if (exportFilteredLabel) {
-        exportFilteredLabel.textContent = state.ingredientFilterDate
-          ? `Xuất CSV (${formatDateKeyVN(state.ingredientFilterDate)})`
+        exportFilteredLabel.textContent = hasDateRange(state.ingredientFilterFrom, state.ingredientFilterTo)
+          ? `Xuất CSV (${formatRangeVN(state.ingredientFilterFrom, state.ingredientFilterTo).replace(/^Ngày /, '')})`
           : 'Xuất CSV (Đang lọc)';
       }
     }
 
-    function handleIngredientDateFilter(dateVal) {
-      state.ingredientFilterDate = dateVal || '';
+    function handleIngredientDateRange() {
+      const r = readRangeInputs('ingredient-date-from', 'ingredient-date-to');
+      state.ingredientFilterFrom = r.from;
+      state.ingredientFilterTo = r.to;
       syncIngredientDateFilterUI();
       renderIngredientsList();
     }
 
-    function setIngredientDateFilterToday() {
-      state.ingredientFilterDate = getLocalDateKey();
+    function setIngredientDateQuick(kind) {
+      const r = getQuickRange(kind);
+      state.ingredientFilterFrom = r.from;
+      state.ingredientFilterTo = r.to;
       syncIngredientDateFilterUI();
       renderIngredientsList();
     }
 
-    function clearIngredientDateFilter() {
-      state.ingredientFilterDate = '';
-      syncIngredientDateFilterUI();
-      renderIngredientsList();
-    }
+    function clearIngredientDateFilter() { setIngredientDateQuick('all'); }
 
     function updateIngredientPreviewCost() {
       const qty = parseFloat(document.getElementById('ing-qty').value) || 0;
@@ -3176,16 +3191,16 @@
       const summaryEl = document.getElementById('ingredient-filter-summary');
 
       if (costLabelEl) {
-        costLabelEl.textContent = state.ingredientFilterDate
-          ? `Chi phí (${formatDateKeyVN(state.ingredientFilterDate)}):`
+        costLabelEl.textContent = hasDateRange(state.ingredientFilterFrom, state.ingredientFilterTo)
+          ? `Chi phí (${formatRangeVN(state.ingredientFilterFrom, state.ingredientFilterTo).replace(/^Ngày /, '')}):`
           : 'Tổng chi phí:';
       }
       if (costTotalEl) {
         costTotalEl.textContent = formatVND(filteredTotalCost);
       }
       if (summaryEl) {
-        summaryEl.textContent = state.ingredientFilterDate
-          ? `Ngày ${formatDateKeyVN(state.ingredientFilterDate)}: ${filteredList.length} phiếu`
+        summaryEl.textContent = hasDateRange(state.ingredientFilterFrom, state.ingredientFilterTo)
+          ? `${formatRangeVN(state.ingredientFilterFrom, state.ingredientFilterTo)}: ${filteredList.length} phiếu`
           : `Hiển thị ${filteredList.length} phiếu`;
       }
 
@@ -3209,7 +3224,7 @@
             <div class="w-14 h-14 rounded-full bg-cream-100 text-espresso-400 flex items-center justify-center mx-auto mb-3">
               <i data-lucide="calendar-x" class="w-7 h-7"></i>
             </div>
-            <h3 class="font-bold text-espresso-900 text-sm">Không có phiếu nhập nguyên liệu nào trong ngày ${formatDateKeyVN(state.ingredientFilterDate)}</h3>
+            <h3 class="font-bold text-espresso-900 text-sm">Không có phiếu nhập nguyên liệu nào trong khoảng ${formatRangeVN(state.ingredientFilterFrom, state.ingredientFilterTo).replace(/^Ngày /, '')}</h3>
             <button
               type="button"
               onclick="clearIngredientDateFilter()"
@@ -4661,8 +4676,8 @@
     function getDailyReportDateKey() {
       const visible = (id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
       if (visible('view-cashflow') && cfDate) return cfDate;
-      if (visible('view-history') && state.historyFilterDate) return state.historyFilterDate;
-      if (visible('view-ingredients') && state.ingredientFilterDate) return state.ingredientFilterDate;
+      if (visible('view-history') && (state.historyFilterTo || state.historyFilterFrom)) return state.historyFilterTo || state.historyFilterFrom;
+      if (visible('view-ingredients') && (state.ingredientFilterTo || state.ingredientFilterFrom)) return state.ingredientFilterTo || state.ingredientFilterFrom;
       return getLocalDateKey();
     }
 
@@ -5002,63 +5017,45 @@
 
     // ==================== ORDER HISTORY, DAILY STATS & DATE FILTER ====================
     function getFilteredOrders() {
-      if (!state.historyFilterDate) {
+      if (!hasDateRange(state.historyFilterFrom, state.historyFilterTo)) {
         return state.ordersHistory;
       }
-      return state.ordersHistory.filter(o => o.dateKey === state.historyFilterDate);
+      return state.ordersHistory.filter(o => dateInRange(o.dateKey, state.historyFilterFrom, state.historyFilterTo));
     }
 
     function syncHistoryDateFilterUI() {
-      const dateInput = document.getElementById('history-date-filter');
-      const todayBtn = document.getElementById('history-filter-today-btn');
-      const allBtn = document.getElementById('history-filter-all-btn');
-      if (!dateInput || !todayBtn || !allBtn) return;
-
-      const todayKey = getLocalDateKey();
-      dateInput.value = state.historyFilterDate;
-
-      const activeBtnClass = 'px-2.5 py-1.5 rounded-xl bg-espresso-900 text-white text-xs font-semibold transition-colors';
-      const inactiveBtnClass = 'px-2.5 py-1.5 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-100 text-espresso-700 text-xs font-semibold transition-colors';
-
-      if (!state.historyFilterDate) {
-        allBtn.className = activeBtnClass;
-        todayBtn.className = inactiveBtnClass;
-      } else if (state.historyFilterDate === todayKey) {
-        todayBtn.className = activeBtnClass;
-        allBtn.className = inactiveBtnClass;
-      } else {
-        todayBtn.className = inactiveBtnClass;
-        allBtn.className = inactiveBtnClass;
-      }
+      syncRangeUI(
+        { from: 'history-date-from', to: 'history-date-to', today: 'history-filter-today-btn', week: 'history-filter-week-btn', month: 'history-filter-month-btn', all: 'history-filter-all-btn' },
+        state.historyFilterFrom, state.historyFilterTo
+      );
 
       const exportFilteredLabel = document.getElementById('export-hist-filtered-label');
       if (exportFilteredLabel) {
-        exportFilteredLabel.textContent = state.historyFilterDate
-          ? `Xuất CSV (${formatDateKeyVN(state.historyFilterDate)})`
+        exportFilteredLabel.textContent = hasDateRange(state.historyFilterFrom, state.historyFilterTo)
+          ? `Xuất CSV (${formatRangeVN(state.historyFilterFrom, state.historyFilterTo).replace(/^Ngày /, '')})`
           : 'Xuất CSV (Đang lọc)';
       }
     }
 
-    function handleHistoryDateFilter(dateVal) {
-      state.historyFilterDate = dateVal || '';
+    function handleHistoryDateRange() {
+      const r = readRangeInputs('history-date-from', 'history-date-to');
+      state.historyFilterFrom = r.from;
+      state.historyFilterTo = r.to;
       state.selectedOrderIds = [];
       syncHistoryDateFilterUI();
       renderHistoryList();
     }
 
-    function setHistoryDateFilterToday() {
-      state.historyFilterDate = getLocalDateKey();
+    function setHistoryDateQuick(kind) {
+      const r = getQuickRange(kind);
+      state.historyFilterFrom = r.from;
+      state.historyFilterTo = r.to;
       state.selectedOrderIds = [];
       syncHistoryDateFilterUI();
       renderHistoryList();
     }
 
-    function clearHistoryDateFilter() {
-      state.historyFilterDate = '';
-      state.selectedOrderIds = [];
-      syncHistoryDateFilterUI();
-      renderHistoryList();
-    }
+    function clearHistoryDateFilter() { setHistoryDateQuick('all'); }
 
     function updateHistoryStats() {
       const todayKey = getLocalDateKey();
@@ -5203,8 +5200,8 @@
 
       const filteredRevenue = filteredOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
 
-      const matchingIngredients = state.historyFilterDate
-        ? state.ingredientsHistory.filter(i => i.dateKey === state.historyFilterDate)
+      const matchingIngredients = hasDateRange(state.historyFilterFrom, state.historyFilterTo)
+        ? state.ingredientsHistory.filter(i => dateInRange(i.dateKey, state.historyFilterFrom, state.historyFilterTo))
         : state.ingredientsHistory;
       const filteredIngredientCost = matchingIngredients.reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
       const netRevenueAfterIngredients = filteredRevenue - filteredIngredientCost;
@@ -5225,8 +5222,8 @@
         netRevEl.className = `text-sm font-extrabold ${netRevenueAfterIngredients < 0 ? 'text-rose-600' : 'text-emerald-900'}`;
       }
       if (summaryEl) {
-        summaryEl.textContent = state.historyFilterDate
-          ? `Ngày ${formatDateKeyVN(state.historyFilterDate)}: ${filteredOrders.length} đơn hàng`
+        summaryEl.textContent = hasDateRange(state.historyFilterFrom, state.historyFilterTo)
+          ? `${formatRangeVN(state.historyFilterFrom, state.historyFilterTo)}: ${filteredOrders.length} đơn hàng`
           : `Hiển thị ${filteredOrders.length} đơn hàng`;
       }
 
@@ -5250,7 +5247,7 @@
             <div class="w-14 h-14 rounded-full bg-cream-100 text-espresso-400 flex items-center justify-center mx-auto mb-3">
               <i data-lucide="calendar-x" class="w-7 h-7"></i>
             </div>
-            <h3 class="font-bold text-espresso-900 text-sm">Không có đơn hàng nào trong ngày ${formatDateKeyVN(state.historyFilterDate)}</h3>
+            <h3 class="font-bold text-espresso-900 text-sm">Không có đơn hàng nào trong khoảng ${formatRangeVN(state.historyFilterFrom, state.historyFilterTo).replace(/^Ngày /, '')}</h3>
             <button
               type="button"
               onclick="clearHistoryDateFilter()"
@@ -5349,14 +5346,14 @@
     }
 
     function exportIngredientsCSV(mode = 'filtered') {
-      const isAll = mode === 'all' || !state.ingredientFilterDate;
+      const isAll = mode === 'all' || !hasDateRange(state.ingredientFilterFrom, state.ingredientFilterTo);
       const list = isAll ? state.ingredientsHistory : getFilteredIngredients();
 
       if (list.length === 0) {
         showToast(
           isAll
             ? 'Chưa có dữ liệu nguyên liệu nào để xuất CSV!'
-            : `Không có phiếu nhập nguyên liệu nào trong ngày ${formatDateKeyVN(state.ingredientFilterDate)}!`,
+            : `Không có phiếu nhập nguyên liệu nào trong khoảng ${formatRangeVN(state.ingredientFilterFrom, state.ingredientFilterTo).replace(/^Ngày /, '')}!`,
           'error'
         );
         return;
@@ -5409,21 +5406,21 @@
         `${list.length} phiếu nhập`
       ]);
 
-      const dateTag = isAll ? 'tat-ca' : state.ingredientFilterDate;
+      const dateTag = isAll ? 'tat-ca' : rangeFileTag(state.ingredientFilterFrom, state.ingredientFilterTo);
       const filename = `OSIX-Nguyen-Lieu-${dateTag}.csv`;
       downloadCSVFile(filename, headers, rows);
       showToast(`Đã xuất file ${filename} (${list.length} phiếu)`);
     }
 
     function exportOrdersCSV(mode = 'filtered') {
-      const isAll = mode === 'all' || !state.historyFilterDate;
+      const isAll = mode === 'all' || !hasDateRange(state.historyFilterFrom, state.historyFilterTo);
       const list = isAll ? state.ordersHistory : getFilteredOrders();
 
       if (list.length === 0) {
         showToast(
           isAll
             ? 'Chưa có đơn hàng nào để xuất CSV!'
-            : `Không có đơn hàng nào trong ngày ${formatDateKeyVN(state.historyFilterDate)}!`,
+            : `Không có đơn hàng nào trong khoảng ${formatRangeVN(state.historyFilterFrom, state.historyFilterTo).replace(/^Ngày /, '')}!`,
           'error'
         );
         return;
@@ -5494,7 +5491,7 @@
       // Tính chi phí nguyên liệu tương ứng để đối soát lợi nhuận trên CSV
       const matchingIngredients = isAll
         ? state.ingredientsHistory
-        : state.ingredientsHistory.filter(i => i.dateKey === state.historyFilterDate);
+        : state.ingredientsHistory.filter(i => dateInRange(i.dateKey, state.historyFilterFrom, state.historyFilterTo));
       const ingredientCost = matchingIngredients.reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
       const netProfit = totalRevenueAll - ingredientCost;
 
@@ -5541,7 +5538,7 @@
         ''
       ]);
 
-      const dateTag = isAll ? 'tat-ca' : state.historyFilterDate;
+      const dateTag = isAll ? 'tat-ca' : rangeFileTag(state.historyFilterFrom, state.historyFilterTo);
       const filename = `OSIX-Lich-Su-Don-${dateTag}.csv`;
       downloadCSVFile(filename, headers, rows);
       showToast(`Đã xuất file ${filename} (${list.length} đơn hàng)`);
