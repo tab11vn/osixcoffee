@@ -1246,7 +1246,7 @@
         </div>
       </div>
       <button type="button" onclick="confirmSnapshot()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold flex items-center justify-center gap-2">
-        <i data-lucide="camera" class="w-4 h-4"></i><span>Chụp & lưu ảnh</span>
+        <i data-lucide="copy" class="w-4 h-4"></i><span>Chụp & sao chép ảnh</span>
       </button>
     </div>
   </div>
@@ -1279,26 +1279,16 @@
         >
           Đóng
         </button>
-        <div class="flex-1 flex items-stretch rounded-xl shadow-md overflow-hidden">
-          <button
-            type="button"
-            id="save-receipt-jpg-btn"
-            onclick="saveReceiptAsJPG(false)"
-            title="Lưu ảnh hóa đơn trực tiếp vào G:\My Drive\caphe"
-            class="flex-1 py-2.5 px-2.5 bg-matcha-600 hover:bg-matcha-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <i data-lucide="image-down" class="w-4 h-4 shrink-0"></i>
-            <span>Lưu ảnh (.JPG)</span>
-          </button>
-          <button
-            type="button"
-            onclick="saveReceiptAsJPG(true)"
-            title="Chọn / đổi thư mục lưu (G:\My Drive\caphe)"
-            class="px-2 bg-matcha-700 hover:bg-matcha-800 text-white border-l border-matcha-500/50 flex items-center justify-center transition-colors"
-          >
-            <i data-lucide="folder-cog" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
+        <button
+          type="button"
+          id="save-receipt-jpg-btn"
+          onclick="copyReceiptAsImage()"
+          title="Sao chép ảnh hóa đơn (kèm mã QR nếu chuyển khoản) để dán vào Zalo/tin nhắn"
+          class="flex-1 py-2.5 px-2.5 rounded-xl shadow-md bg-matcha-600 hover:bg-matcha-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+          <span>Sao chép ảnh</span>
+        </button>
         <button
           type="button"
           onclick="window.print()"
@@ -4892,39 +4882,18 @@
       document.body.appendChild(wrap);
 
       try {
-        const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: false, allowTaint: false, logging: false });
-        const blob = await canvasToJpegBlob(canvas);
-        if (!blob) throw new Error('Không thể tạo ảnh');
-        const filename = `Bao-cao-ngay-${dateKey}.jpg`;
-
-        let saved = false;
-        if (typeof window.showDirectoryPicker === 'function') {
-          try {
-            const dirHandle = await getSavedCapheDirHandle();
-            if (dirHandle && (await dirHandle.queryPermission({ mode: 'readwrite' })) === 'granted') {
-              const fh = await dirHandle.getFileHandle(filename, { create: true });
-              const w = await fh.createWritable();
-              await w.write(blob);
-              await w.close();
-              saved = true;
-              showToast(`Đã lưu ${filename} vào ${TARGET_RECEIPT_FOLDER_PATH}`);
-            }
-          } catch (fsErr) {
-            console.warn('Không ghi trực tiếp vào thư mục được, chuyển sang tải tệp:', fsErr);
-          }
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          throw new Error('Trình duyệt không hỗ trợ sao chép ảnh (cần mở bằng https hoặc localhost)');
         }
-        if (!saved) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.style.display = 'none';
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
-          showToast(`Đã tải ${filename} về thư mục Downloads`);
-        }
+        // Truyền Promise vào ClipboardItem để giữ được thao tác click của người dùng (Safari/iOS yêu cầu)
+        const pngPromise = (async () => {
+          const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: false, allowTaint: false, logging: false });
+          const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (!pngBlob) throw new Error('Không thể tạo ảnh');
+          return pngBlob;
+        })();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })]);
+        showToast('Đã sao chép ảnh báo cáo, dán (Ctrl+V) vào Zalo/tin nhắn để gửi');
       } catch (err) {
         console.error('Lỗi chụp báo cáo ngày:', err);
         showToast('Lỗi chụp báo cáo: ' + (err?.message || 'Vui lòng thử lại!'), 'error');
@@ -4936,14 +4905,19 @@
       }
     }
 
-    async function saveReceiptAsJPG(forceChooseFolder = false) {
+    async function copyReceiptAsImage() {
       const receiptEl = document.getElementById('receipt-printable');
       const btn = document.getElementById('save-receipt-jpg-btn');
       if (!receiptEl) return;
 
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        showToast('Trình duyệt không hỗ trợ sao chép ảnh (cần mở bằng https hoặc localhost)', 'error');
+        return;
+      }
+
       const originalBtnHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i><span>Đang lưu...</span>`;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i><span>Đang sao chép...</span>`;
       lucide.createIcons({ nodes: [btn] });
 
       const clone = receiptEl.cloneNode(true);
@@ -4958,9 +4932,12 @@
       clone.style.zIndex = '-1';
       document.body.appendChild(clone);
 
-      let resolvedQrDataUrl = getSavedQrDataUrl();
+      const canvasToPngBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 
-      try {
+      // Dựng ảnh PNG của hóa đơn (kèm mã QR nếu thanh toán chuyển khoản)
+      const buildPngBlob = async () => {
+        let resolvedQrDataUrl = getSavedQrDataUrl();
+
         const origImages = Array.from(receiptEl.querySelectorAll('img'));
         const cloneImages = Array.from(clone.querySelectorAll('img'));
 
@@ -4980,8 +4957,6 @@
               cloneImg.onerror = res;
             });
           } else if (isQrImg) {
-            // Không thay bằng placeholder nếu có thể vẽ QR bằng canvas fallback bên dưới;
-            // nếu chạy html2canvas thì giữ khung sạch không làm bẩn canvas
             const placeholder = document.createElement('div');
             placeholder.className = 'w-full h-full flex flex-col items-center justify-center text-[10px] font-bold text-gray-700 bg-gray-100 rounded p-1 text-center';
             placeholder.innerHTML = '<span>MÃ QR</span><span class="text-[9px] font-normal">MB Bank</span>';
@@ -4989,7 +4964,7 @@
           }
         }
 
-        let jpgBlob = null;
+        let pngBlob = null;
 
         if (typeof html2canvas === 'function') {
           try {
@@ -5000,76 +4975,29 @@
               allowTaint: false,
               logging: false
             });
-            jpgBlob = await canvasToJpegBlob(canvas);
+            pngBlob = await canvasToPngBlob(canvas);
           } catch (renderErr) {
             console.warn('html2canvas fallback sang Canvas 2D:', renderErr);
           }
         }
 
-        // Nếu html2canvas lỗi hoặc không có QR dataUrl mà đơn hàng là chuyển khoản QR, thử vẽ Canvas 2D kèm QR (nếu đã lưu)
-        if (!jpgBlob && state.currentReceiptOrder) {
+        // Nếu html2canvas lỗi, vẽ lại bằng Canvas 2D kèm QR (nếu có)
+        if (!pngBlob && state.currentReceiptOrder) {
           const fallbackCanvas = await renderReceiptFallbackCanvas(state.currentReceiptOrder, resolvedQrDataUrl);
-          jpgBlob = await canvasToJpegBlob(fallbackCanvas);
+          pngBlob = await canvasToPngBlob(fallbackCanvas);
         }
 
-        if (!jpgBlob) {
-          throw new Error('Không thể khởi tạo dữ liệu ảnh JPG');
-        }
+        if (!pngBlob) throw new Error('Không thể khởi tạo dữ liệu ảnh');
+        return pngBlob;
+      };
 
-        const orderCode = state.currentReceiptOrder?.id || ('HD-' + Date.now());
-        const filename = `Hoa-don-${orderCode}.jpg`;
-
-        let savedDirectlyToFolder = false;
-        if (typeof window.showDirectoryPicker === 'function') {
-          try {
-            let dirHandle = forceChooseFolder ? null : await getSavedCapheDirHandle();
-
-            if (dirHandle) {
-              let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
-              if (perm !== 'granted') {
-                perm = await dirHandle.requestPermission({ mode: 'readwrite' });
-              }
-              if (perm !== 'granted') {
-                dirHandle = null;
-              }
-            }
-
-            if (!dirHandle) {
-              dirHandle = await selectCapheFolderHandle();
-            }
-
-            if (dirHandle) {
-              const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
-              const writable = await fileHandle.createWritable();
-              await writable.write(jpgBlob);
-              await writable.close();
-              savedDirectlyToFolder = true;
-              showToast(`Đã lưu ${filename} vào ${TARGET_RECEIPT_FOLDER_PATH}`);
-            }
-          } catch (fsErr) {
-            if (fsErr && fsErr.name === 'AbortError') {
-              showToast('Đã hủy chọn thư mục lưu ảnh', 'info');
-              return;
-            }
-            console.warn('Trình duyệt hạn chế ghi thư mục trực tiếp, chuyển sang tải tệp:', fsErr);
-          }
-        }
-
-        if (!savedDirectlyToFolder) {
-          const blobUrl = URL.createObjectURL(jpgBlob);
-          const downloadLink = document.createElement('a');
-          downloadLink.style.display = 'none';
-          downloadLink.href = blobUrl;
-          downloadLink.setAttribute('download', filename);
-          document.body.appendChild(downloadLink);
-          downloadLink.click();
-          document.body.removeChild(downloadLink);
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-          showToast(`Đã tải ${filename} về thư mục Downloads`);
-        }
+      try {
+        // Truyền Promise vào ClipboardItem để giữ được thao tác click của người dùng (Safari/iOS yêu cầu)
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildPngBlob() })]);
+        showToast('Đã sao chép ảnh hóa đơn, dán (Ctrl+V) vào Zalo/tin nhắn để gửi');
       } catch (err) {
-        console.error('Lỗi lưu ảnh JPG hóa đơn:', err);
-        showToast('Lỗi xuất ảnh: ' + (err?.message || 'Vui lòng thử lại!'), 'error');
+        console.error('Lỗi sao chép ảnh hóa đơn:', err);
+        showToast('Lỗi sao chép ảnh: ' + (err?.message || 'Vui lòng thử lại!'), 'error');
       } finally {
         if (clone.parentNode) {
           clone.parentNode.removeChild(clone);
